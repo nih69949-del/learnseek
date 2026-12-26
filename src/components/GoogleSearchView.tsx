@@ -20,7 +20,8 @@ import Player from "./Player";
 // search only video sites: YouTube, TikTok, Reddit, X, Instagram, Vimeo, Khan Academy.
 // After Google draws the results, we add "Play here" and "Save" buttons to each one.
 
-const CSE_ID = process.env.NEXT_PUBLIC_GOOGLE_CSE_ID ?? "";
+// Public ID of the LearnSeek engine (not a secret). Can be swapped with NEXT_PUBLIC_GOOGLE_CSE_ID.
+const CSE_ID = process.env.NEXT_PUBLIC_GOOGLE_CSE_ID || "26955754786234212";
 const SCRIPT = process.env.NEXT_PUBLIC_CSE_SCRIPT_URL || `https://cse.google.com/cse.js?cx=${CSE_ID}`;
 let mounts = 0;
 let onInit: (() => void) | null = null;

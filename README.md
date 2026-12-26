@@ -19,17 +19,17 @@ inside LearnSeek. The free version shows Google ads with results.
 
 Create the engine at https://programmablesearchengine.google.com and add these sites:
 ```
-youtube.com/watch*
-youtube.com/shorts/*
-tiktok.com/*/video/*
-reddit.com/r/*
+www.youtube.com/watch*
+www.youtube.com/shorts/*
+www.tiktok.com/@*/video/*
+www.reddit.com/r/*/comments/*
 x.com/*/status/*
-instagram.com/reel/*
-vimeo.com/*
-khanacademy.org/*
-ted.com/talks/*
+www.instagram.com/reel/*
+vimeo.com/[0-9]*
+www.khanacademy.org/*/v/*
+www.ted.com/talks/*
 ```
-Turn on SafeSearch and Image thumbnails, then put the engine ID in `NEXT_PUBLIC_GOOGLE_CSE_ID`.
+Turn on SafeSearch and Image thumbnails, then put the engine ID in `NEXT_PUBLIC_GOOGLE_CSE_ID` (the LearnSeek engine, 26955754786234212, is built in).
 
 Filters (Where, Quick, Detailed, Beginner, Advanced, Animated, Whiteboard, Lecture, Demo, Exam prep) add words or a
 `site:` limit to the search, so results lean toward what's picked.
