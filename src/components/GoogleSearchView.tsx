@@ -65,6 +65,12 @@ export default function GoogleSearchView() {
       if (!link) return;
       result.dataset.ls = "1";
       const url = link.getAttribute("data-ctorig") || link.href;
+      // Google adds the site name to titles ("... - YouTube"); the badge already shows it.
+      for (const node of Array.from(link.childNodes).reverse()) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+        node.textContent = node.textContent.replace(/\s*[-|]\s*(YouTube|TikTok|Reddit|Vimeo|Instagram|Khan Academy|TED|X)\s*$/i, "").replace(/\s*:\s*r\/\w+\s*$/, "");
+        break;
+      }
       const title = (link.textContent ?? "").trim();
       const platform = detectPlatform(url);
       const img = result.querySelector<HTMLImageElement>("img.gs-image");
