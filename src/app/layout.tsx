@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf7ef",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main>{children}</main>
         <footer className="site-footer">
-          <span>LearnSeek finds videos on other sites. Creators own their videos.</span>
+          <span>© 2026 LearnSeek</span>
           <Link href="/privacy">Privacy</Link>
         </footer>
       </body>
@@ -47,10 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 function Logo() {
   return (
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-      <circle cx="14" cy="14" r="10" fill="#1d2b53" />
-      <path d="M11 9.5v9l7.5-4.5z" fill="#ffb627" />
-      <path d="M21.5 21.5 28 28" stroke="#1d2b53" strokeWidth="4" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="7" fill="none" stroke="#0969da" strokeWidth="2.4" />
+      <path d="M9 7.8v5.4l4.4-2.7z" fill="#0969da" />
+      <path d="m15.8 15.8 5 5" stroke="#0969da" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

@@ -92,7 +92,7 @@ export default function GoogleSearchView() {
         const play = document.createElement("button");
         play.type = "button";
         play.className = "ls-btn ls-play";
-        play.textContent = "▶ Play here";
+        play.textContent = "Play";
         play.addEventListener("click", () => setPlaying(video));
         bar.append(play);
       }
@@ -100,7 +100,7 @@ export default function GoogleSearchView() {
       save.type = "button";
       save.className = "ls-btn";
       const paint = (on: boolean) => {
-        save.textContent = on ? "Saved ✓" : "Save";
+        save.textContent = on ? "Saved" : "Save";
         save.setAttribute("aria-pressed", String(on));
       };
       paint(isSavedIn(saved, video.id));
@@ -157,14 +157,6 @@ export default function GoogleSearchView() {
     <div className="search-page">
       <Script src={SCRIPT} strategy="afterInteractive" onReady={() => cse() && setReady(true)} />
       <SearchBox initial={q} size="small" />
-
-      {q.length >= 2 && (
-        <div className="results-head">
-          <h1>
-            Videos for <em>{q}</em>
-          </h1>
-        </div>
-      )}
 
       <div className="boosts" aria-label="Filters">
         <BoostRow label="Where">

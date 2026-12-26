@@ -34,7 +34,7 @@ export default function SearchBox({ initial = "", size = "big", autoFocus = fals
         type="search"
         name="q"
         aria-label="What do you want to learn?"
-        placeholder={size === "big" ? "What do you want to learn? e.g. why does the Krebs cycle make CO₂" : "Search any concept"}
+        placeholder={size === "big" ? "What do you want to learn?" : "Search any topic"}
         value={value}
         maxLength={LIMITS.queryLength}
         autoFocus={autoFocus}
