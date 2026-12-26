@@ -1,0 +1,211 @@
+"use client";
+
+import Script from "next/script";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { VideoResult } from "@/lib/types";
+import { detectPlatform, embedUrlFor, PLATFORM_LABEL, canonicalKey } from "@/lib/platforms";
+import { addRecent, isSavedIn, rawSaved, toggleSaved } from "@/lib/local";
+import { normalizeQuery } from "@/lib/query";
+import {
+  boostCount, buildQuery, LENGTH_OPTIONS, LEVEL_OPTIONS, NO_BOOSTS, STYLE_OPTIONS, WHERE_OPTIONS,
+  type Boosts,
+} from "@/lib/queryBoosts";
+import SearchBox from "./SearchBox";
+import Player from "./Player";
+
+// Search runs through Google's free Programmable Search Element, in the visitor's
+// own browser. There is no per-search cost or daily limit on our side, so the site
+// can handle any number of people. The engine is set up (on Google's site) to
+// search only video sites: YouTube, TikTok, Reddit, X, Instagram, Vimeo, Khan Academy.
+// After Google draws the results, we add "Play here" and "Save" buttons to each one.
+
+const CSE_ID = process.env.NEXT_PUBLIC_GOOGLE_CSE_ID ?? "";
+const SCRIPT = process.env.NEXT_PUBLIC_CSE_SCRIPT_URL || `https://cse.google.com/cse.js?cx=${CSE_ID}`;
+let mounts = 0;
+let onInit: (() => void) | null = null;
+
+type CseElement = { execute: (q: string) => void };
+type CseWindow = Window & {
+  __gcse?: Record<string, unknown>;
+  google?: { search?: { cse?: { element?: {
+    render: (opts: Record<string, unknown>) => void;
+    getElement: (name: string) => CseElement | undefined;
+  } } } };
+};
+
+function cse() {
+  return (window as CseWindow).google?.search?.cse?.element;
+}
+
+export default function GoogleSearchView() {
+  const params = useSearchParams();
+  const q = normalizeQuery(params.get("q") ?? "");
+  const [boosts, setBoosts] = useState<Boosts>(NO_BOOSTS);
+  // Already loaded if the visitor came here from another search.
+  const [ready, setReady] = useState(() => typeof window !== "undefined" && Boolean(cse()));
+  const [playing, setPlaying] = useState<VideoResult | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  // Each visit to the page gets its own results area name, since Google can't redraw into a removed one.
+  const [gname] = useState(() => `learnseek${++mounts}`);
+  const queryRef = useRef(q);
+  useEffect(() => {
+    queryRef.current = q;
+  }, [q]);
+
+  // Adds our badge and buttons to each result Google drew.
+  const decorate = useCallback(() => {
+    const root = resultsRef.current;
+    if (!root) return;
+    const saved = rawSaved();
+    root.querySelectorAll<HTMLElement>(".gsc-webResult.gsc-result").forEach((result) => {
+      if (result.dataset.ls) return;
+      const link = result.querySelector<HTMLAnchorElement>("a.gs-title[href]");
+      if (!link) return;
+      result.dataset.ls = "1";
+      const url = link.getAttribute("data-ctorig") || link.href;
+      const title = (link.textContent ?? "").trim();
+      const platform = detectPlatform(url);
+      const img = result.querySelector<HTMLImageElement>("img.gs-image");
+      const video: VideoResult = {
+        id: canonicalKey(url), url, title, platform, creator: null,
+        thumbnail: img?.src ?? null, durationSec: null, views: null, published: null, snippet: null,
+        embedUrl: embedUrlFor(url), subscribers: null, relevance: 100, level: "intermediate",
+        style: "other", examFocused: false, why: null,
+      };
+
+      const bar = document.createElement("div");
+      bar.className = "ls-actions";
+      const badge = document.createElement("span");
+      badge.className = `ls-badge ls-${platform}`;
+      badge.textContent = PLATFORM_LABEL[platform];
+      bar.append(badge);
+
+      if (video.embedUrl) {
+        const play = document.createElement("button");
+        play.type = "button";
+        play.className = "ls-btn ls-play";
+        play.textContent = "▶ Play here";
+        play.addEventListener("click", () => setPlaying(video));
+        bar.append(play);
+      }
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "ls-btn";
+      const paint = (on: boolean) => {
+        save.textContent = on ? "Saved ✓" : "Save";
+        save.setAttribute("aria-pressed", String(on));
+      };
+      paint(isSavedIn(saved, video.id));
+      save.addEventListener("click", () => {
+        toggleSaved(video, queryRef.current);
+        paint(isSavedIn(rawSaved(), video.id));
+      });
+      bar.append(save);
+      result.append(bar);
+    });
+  }, []);
+
+  // Google calls this once its script has loaded.
+  useEffect(() => {
+    const w = window as CseWindow;
+    onInit = () => setReady(true);
+    if (!w.__gcse) w.__gcse = { parsetags: "explicit", initializationCallback: () => onInit?.() };
+    return () => {
+      onInit = null;
+    };
+  }, []);
+
+  // Add our buttons whenever Google draws new results.
+  useEffect(() => {
+    const root = resultsRef.current;
+    if (!root) return;
+    const obs = new MutationObserver(() => decorate());
+    obs.observe(root, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  }, [decorate]);
+
+  // Draw the results area once, then run the search whenever the words or filters change.
+  useEffect(() => {
+    const el = cse();
+    if (!ready || !el || !resultsRef.current) return;
+    if (!el.getElement(gname)) {
+      el.render({
+        div: resultsRef.current.id,
+        tag: "searchresults-only",
+        gname,
+        attributes: { linkTarget: "_blank", safeSearch: "active", enableHistory: false, noResultsString: "No videos found. Try fewer words or turn off a filter." },
+      });
+    }
+    if (q.length >= 2) {
+      el.getElement(gname)?.execute(buildQuery(q, boosts));
+      addRecent(q);
+    }
+  }, [ready, q, boosts, gname]);
+
+  const set = <K extends keyof Boosts>(k: K, v: Boosts[K]) => setBoosts((b) => ({ ...b, [k]: v }));
+  const active = boostCount(boosts);
+
+  return (
+    <div className="search-page">
+      <Script src={SCRIPT} strategy="afterInteractive" onReady={() => cse() && setReady(true)} />
+      <SearchBox initial={q} size="small" />
+
+      {q.length >= 2 && (
+        <div className="results-head">
+          <h1>
+            Videos for <em>{q}</em>
+          </h1>
+        </div>
+      )}
+
+      <div className="boosts" aria-label="Filters">
+        <BoostRow label="Where">
+          {WHERE_OPTIONS.map((o) => (
+            <Chip key={o.value} on={boosts.where === o.value} onClick={() => set("where", o.value)}>{o.label}</Chip>
+          ))}
+        </BoostRow>
+        <BoostRow label="Type">
+          {LENGTH_OPTIONS.map((o) => (
+            <Chip key={o.value} on={boosts.length === o.value} onClick={() => set("length", boosts.length === o.value ? "any" : o.value)}>{o.label}</Chip>
+          ))}
+          {LEVEL_OPTIONS.map((o) => (
+            <Chip key={o.value} on={boosts.level === o.value} onClick={() => set("level", boosts.level === o.value ? "any" : o.value)}>{o.label}</Chip>
+          ))}
+          {STYLE_OPTIONS.map((o) => (
+            <Chip key={o.value} on={boosts.style === o.value} onClick={() => set("style", boosts.style === o.value ? "any" : o.value)}>{o.label}</Chip>
+          ))}
+          <Chip on={boosts.exam} onClick={() => set("exam", !boosts.exam)}>Exam prep</Chip>
+          {active > 0 && (
+            <button type="button" className="btn-link" onClick={() => setBoosts(NO_BOOSTS)}>Clear</button>
+          )}
+        </BoostRow>
+      </div>
+
+      {!CSE_ID && !process.env.NEXT_PUBLIC_CSE_SCRIPT_URL && (
+        <p className="notice notice-info">The search engine ID isn’t set yet, so results can’t load.</p>
+      )}
+
+      <div id="ls-results" ref={resultsRef} className="google-results" />
+
+      {playing && <Player video={playing} query={q} onClose={() => setPlaying(null)} />}
+    </div>
+  );
+}
+
+function BoostRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="boost-row">
+      <span className="boost-label">{label}</span>
+      <div className="chips">{children}</div>
+    </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" className="chip" aria-pressed={on} onClick={onClick}>
+      {children}
+    </button>
+  );
+}

@@ -16,14 +16,11 @@ export default function PrivacyPage() {
 
       <h2>Your searches</h2>
       <p>
-        To find videos, the words you search for are sent to our search partners: Google (through Serper), YouTube,
-        and Anthropic, which helps fix typos and rank results. They aren’t linked to you by name. Don’t type personal
-        information into the search box.
+        Search results come from Google’s Programmable Search, which runs in your browser. The words you search for
+        go to Google, and Google’s privacy policy applies to them. Google may show ads with the results. LearnSeek
+        itself doesn’t store your searches. Don’t type personal information into the search box.
       </p>
-      <p>
-        Results for a search are cached for about a day so the next person who searches the same thing gets them
-        instantly. Our host, Vercel, keeps standard server logs (such as IP addresses) for a short time for security.
-      </p>
+      <p>Our host, Vercel, keeps standard server logs (such as IP addresses) for a short time for security.</p>
 
       <h2>Saved videos and recent searches</h2>
       <p>

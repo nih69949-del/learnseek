@@ -11,6 +11,12 @@ export default function Player({ video, query, onClose }: { video: VideoResult; 
   useEffect(() => {
     const d = dialogRef.current;
     if (d && !d.open) d.showModal();
+    // Escape always closes, wherever focus ended up.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dialogRef.current?.close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
 
   const vertical = video.platform === "tiktok" || video.platform === "instagram" || /\/shorts\//.test(video.url);

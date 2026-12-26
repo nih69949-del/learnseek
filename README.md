@@ -12,7 +12,29 @@ Search the whole internet for educational videos. One search covers YouTube, Tik
 - Save videos and see recent searches (stored in the browser only, no accounts)
 - Safe search on every source; results cached at the edge for a day so repeat searches cost nothing
 
-## How search works
+## Main search: Google Programmable Search (no limits)
+Search runs through Google's free Programmable Search Element in each visitor's browser, so there is no per-search
+cost or daily cap on our side. Results link straight to each site; YouTube, TikTok, Vimeo and Instagram can also play
+inside LearnSeek. The free version shows Google ads with results.
+
+Create the engine at https://programmablesearchengine.google.com and add these sites:
+```
+youtube.com/watch*
+youtube.com/shorts/*
+tiktok.com/*/video/*
+reddit.com/r/*
+x.com/*/status/*
+instagram.com/reel/*
+vimeo.com/*
+khanacademy.org/*
+ted.com/talks/*
+```
+Turn on SafeSearch and Image thumbnails, then put the engine ID in `NEXT_PUBLIC_GOOGLE_CSE_ID`.
+
+Filters (Where, Quick, Detailed, Beginner, Advanced, Animated, Whiteboard, Lecture, Demo, Exam prep) add words or a
+`site:` limit to the search, so results lean toward what's picked.
+
+## Older search (optional, has limits)
 `/api/search?q=` → AI plan (fix typos, 2–3 search phrases) → YouTube Data API + Serper (Google video tab, `site:tiktok.com`, `site:reddit.com`) in parallel → merge and dedupe → AI ranks and labels (keyword rules if AI is off) → cached response.
 
 Each fresh search uses about 102 YouTube quota units (10,000 free per day) and 4 Serper credits.
