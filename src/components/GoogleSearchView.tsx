@@ -135,7 +135,7 @@ export default function GoogleSearchView() {
         div: resultsRef.current.id,
         tag: "searchresults-only",
         gname,
-        attributes: { linkTarget: "_blank", safeSearch: "active", enableHistory: false, noResultsString: "No videos found. Try fewer words or turn off a filter." },
+        attributes: { linkTarget: "_blank", safeSearch: "active", enableHistory: false, overlayResults: false, noResultsString: "No videos found. Try fewer words or turn off a filter." },
       });
     }
     if (q.length >= 2) {
