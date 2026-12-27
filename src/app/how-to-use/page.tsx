@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     title: "Narrow it down (optional)",
-    body: "Under Type, tap Quick for short videos, Detailed for full lessons, Beginner or Advanced for your level, Animated or Whiteboard for a style, or Exam prep for review videos. Tap a filter again to turn it off, or Clear to reset.",
+    body: "Under Type, tap Quick, Detailed, Beginner, Animated, Exam prep and so on to look for that kind of video. Tap it again to turn it off.",
   },
   {
     title: "Watch",
@@ -23,7 +23,11 @@ const STEPS = [
   },
   {
     title: "Save the good ones",
-    body: "Click Save on any video. Find them later under Saved at the top. Saved videos stay on your device only.",
+    body: "Click Save on any video. Find them later under Saved at the top. They stay on your device. Click Share to send a group of them to a friend as a link.",
+  },
+  {
+    title: "Turn your notes into a list",
+    body: "Open Study list at the top and paste your notes or study guide. LearnSeek pulls out the topics so you can find a video for each one and check them off.",
   },
 ];
 

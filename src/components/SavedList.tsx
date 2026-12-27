@@ -6,11 +6,12 @@ import { rawSaved, subscribeLocal, type SavedVideo } from "@/lib/local";
 import type { VideoResult } from "@/lib/types";
 import VideoCard from "./VideoCard";
 import Player from "./Player";
+import ShareButton from "./ShareButton";
 import { searchHref } from "@/lib/query";
 
 export default function SavedList() {
   const raw = useSyncExternalStore(subscribeLocal, rawSaved, () => "[]");
-  const [playing, setPlaying] = useState<VideoResult | null>(null);
+  const [playing, setPlaying] = useState<{ video: VideoResult; query: string } | null>(null);
   let list: SavedVideo[] = [];
   try {
     list = JSON.parse(raw);
@@ -34,21 +35,21 @@ export default function SavedList() {
     <>
       {[...groups.entries()].map(([query, videos]) => (
         <section key={query} className="saved-group">
-          <h2>
-            <Link href={searchHref(query)}>{query}</Link>
-          </h2>
+          <div className="group-head">
+            <h2>
+              <Link href={searchHref(query)}>{query}</Link>
+            </h2>
+            <ShareButton name={query} videos={videos} />
+          </div>
           <div className="grid">
             {videos.map((v) => {
-              const video: VideoResult = {
-                ...v, views: null, published: null, snippet: null, subscribers: null,
-                relevance: 100, level: "intermediate", style: "other", examFocused: false,
-              };
-              return <VideoCard key={v.id} video={video} query={query} onPlay={setPlaying} hideTags />;
+              const video: VideoResult = { ...v, views: null, snippet: null, subscribers: null, level: null, style: null, exam: false };
+              return <VideoCard key={v.id} video={video} query={query} onPlay={(p) => setPlaying({ video: p, query })} />;
             })}
           </div>
         </section>
       ))}
-      {playing && <Player video={playing} query={playing.title} onClose={() => setPlaying(null)} />}
+      {playing && <Player video={playing.video} query={playing.query} onClose={() => setPlaying(null)} />}
     </>
   );
 }

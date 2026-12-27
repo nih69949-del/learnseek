@@ -1,25 +1,21 @@
 "use client";
 
 import Script from "next/script";
-import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { VideoResult } from "@/lib/types";
-import { detectPlatform, embedUrlFor, PLATFORM_LABEL, canonicalKey } from "@/lib/platforms";
+import { detectPlatform, PLATFORM_LABEL } from "@/lib/platforms";
+import { videoFromLink } from "@/lib/video";
 import { addRecent, isSavedIn, rawSaved, toggleSaved } from "@/lib/local";
-import { normalizeQuery } from "@/lib/query";
 import { faviconFor } from "@/lib/favicon";
-import {
-  boostCount, buildQuery, LENGTH_OPTIONS, LEVEL_OPTIONS, NO_BOOSTS, STYLE_OPTIONS, WHERE_OPTIONS,
-  type Boosts,
-} from "@/lib/queryBoosts";
-import SearchBox from "./SearchBox";
+import { buildQuery, directLinks, NO_BOOSTS, TYPE_OPTIONS, WHERE_OPTIONS, type Boosts } from "@/lib/queryBoosts";
 import Player from "./Player";
 
 // Search runs through Google's free Programmable Search Element, in the visitor's
 // own browser. There is no per-search cost or daily limit on our side, so the site
 // can handle any number of people. The engine is set up (on Google's site) to
 // search only video sites: YouTube, TikTok, Reddit, X, Instagram, Vimeo, Khan Academy.
-// After Google draws the results, we add "Play here" and "Save" buttons to each one.
+// Google's terms say results must be shown as Google sends them, so titles, text and links
+// are left alone; we only add "Play" and "Save" buttons under each one.
 
 // Public ID of the LearnSeek engine (not a secret). Can be swapped with NEXT_PUBLIC_GOOGLE_CSE_ID.
 const CSE_ID = process.env.NEXT_PUBLIC_GOOGLE_CSE_ID || "26955754786234212";
@@ -40,15 +36,13 @@ function cse() {
   return (window as CseWindow).google?.search?.cse?.element;
 }
 
-export default function GoogleSearchView() {
-  const params = useSearchParams();
-  const q = normalizeQuery(params.get("q") ?? "");
+export default function GoogleSearchView({ q }: { q: string }) {
   const [boosts, setBoosts] = useState<Boosts>(NO_BOOSTS);
   // Already loaded if the visitor came here from another search.
   const [ready, setReady] = useState(() => typeof window !== "undefined" && Boolean(cse()));
   const [playing, setPlaying] = useState<VideoResult | null>(null);
-  // Google's "Showing results for…" line includes our hidden filter words, so we hide it and show the fixed words only.
-  const [corrected, setCorrected] = useState<string | null>(null);
+  // True when Google's search hasn't appeared after a while (blocked by an ad blocker or school network).
+  const [blocked, setBlocked] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   // Each visit to the page gets its own results area name, since Google can't redraw into a removed one.
   const [gname] = useState(() => `learnseek${++mounts}`);
@@ -62,30 +56,17 @@ export default function GoogleSearchView() {
     const root = resultsRef.current;
     if (!root) return;
     const saved = rawSaved();
-    const spell = root.querySelector<HTMLElement>(".gs-spelling a, .gs-spelling");
-    const fixed = spell ? cleanCorrection(spell.textContent ?? "") : null;
-    setCorrected(fixed && fixed.toLowerCase() !== queryRef.current.toLowerCase() ? fixed : null);
     root.querySelectorAll<HTMLElement>(".gsc-webResult.gsc-result").forEach((result) => {
       if (result.dataset.ls) return;
       const link = result.querySelector<HTMLAnchorElement>("a.gs-title[href]");
       if (!link) return;
       result.dataset.ls = "1";
       const url = link.getAttribute("data-ctorig") || link.href;
-      // Google adds the site name to titles ("... - YouTube"); the badge already shows it.
-      for (const node of Array.from(link.childNodes).reverse()) {
-        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
-        node.textContent = node.textContent.replace(/\s*[-|]\s*(YouTube|TikTok|Reddit|Vimeo|Instagram|Khan Academy|TED|X)\s*$/i, "").replace(/\s*:\s*r\/\w+\s*$/, "");
-        break;
-      }
       const title = (link.textContent ?? "").trim();
       const platform = detectPlatform(url);
       const img = result.querySelector<HTMLImageElement>("img.gs-image");
-      const video: VideoResult = {
-        id: canonicalKey(url), url, title, platform, creator: null,
-        thumbnail: img?.src ?? null, durationSec: null, views: null, published: null, snippet: null,
-        embedUrl: embedUrlFor(url), subscribers: null, relevance: 100, level: "intermediate",
-        style: "other", examFocused: false, why: null,
-      };
+      const video = videoFromLink(url, title);
+      if (!video.thumbnail) video.thumbnail = img?.src ?? null;
 
       // Big thumbnail on top: add a placeholder when Google has none, and play in the page when we can.
       let thumbBox = result.querySelector<HTMLElement>(".gsc-table-cell-thumbnail .gs-image-box");
@@ -173,6 +154,12 @@ export default function GoogleSearchView() {
     };
   }, []);
 
+  useEffect(() => {
+    if (ready) return;
+    const t = setTimeout(() => setBlocked(true), 8000);
+    return () => clearTimeout(t);
+  }, [ready]);
+
   // Add our buttons whenever Google draws new results.
   useEffect(() => {
     const root = resultsRef.current;
@@ -201,12 +188,10 @@ export default function GoogleSearchView() {
   }, [ready, q, boosts, gname]);
 
   const set = <K extends keyof Boosts>(k: K, v: Boosts[K]) => setBoosts((b) => ({ ...b, [k]: v }));
-  const active = boostCount(boosts);
 
   return (
-    <div className="search-page">
-      <Script src={SCRIPT} strategy="afterInteractive" onReady={() => cse() && setReady(true)} />
-      <SearchBox initial={q} size="small" />
+    <>
+      <Script src={SCRIPT} strategy="afterInteractive" onReady={() => cse() && setReady(true)} onError={() => setBlocked(true)} />
 
       <div className="boosts" aria-label="Filters">
         <BoostRow label="Where">
@@ -215,46 +200,32 @@ export default function GoogleSearchView() {
           ))}
         </BoostRow>
         <BoostRow label="Type">
-          {LENGTH_OPTIONS.map((o) => (
-            <Chip key={o.value} on={boosts.length === o.value} onClick={() => set("length", boosts.length === o.value ? "any" : o.value)}>{o.label}</Chip>
+          {TYPE_OPTIONS.map((o) => (
+            <Chip key={o.words} on={boosts.type === o.words} onClick={() => set("type", boosts.type === o.words ? "" : o.words)}>{o.label}</Chip>
           ))}
-          {LEVEL_OPTIONS.map((o) => (
-            <Chip key={o.value} on={boosts.level === o.value} onClick={() => set("level", boosts.level === o.value ? "any" : o.value)}>{o.label}</Chip>
-          ))}
-          {STYLE_OPTIONS.map((o) => (
-            <Chip key={o.value} on={boosts.style === o.value} onClick={() => set("style", boosts.style === o.value ? "any" : o.value)}>{o.label}</Chip>
-          ))}
-          <Chip on={boosts.exam} onClick={() => set("exam", !boosts.exam)}>Exam prep</Chip>
-          {active > 0 && (
-            <button type="button" className="btn-link" onClick={() => setBoosts(NO_BOOSTS)}>Clear</button>
-          )}
         </BoostRow>
       </div>
 
-      {!CSE_ID && !process.env.NEXT_PUBLIC_CSE_SCRIPT_URL && (
-        <p className="notice notice-info">The search engine ID isn’t set yet, so results can’t load.</p>
+      {blocked && !ready && q.length >= 2 && (
+        <div className="notice">
+          <p>The search didn’t load. An ad blocker or a school network may be stopping it. Try turning the blocker off for this site, or search each site directly:</p>
+          <p className="direct-links">
+            {directLinks(q).map((l) => (
+              <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
+            ))}
+          </p>
+        </div>
       )}
-
-      {corrected && q.length >= 2 && (
-        <p className="ls-spelling">
-          Showing results for <strong>{corrected}</strong>
-        </p>
-      )}
+      {!blocked && !ready && q.length >= 2 && <p className="loading-text">Searching…</p>}
 
       <div id="ls-results" ref={resultsRef} className="google-results" />
 
       {playing && <Player video={playing} query={q} onClose={() => setPlaying(null)} />}
-    </div>
+    </>
   );
 }
 
-/** "soccer (shorts OR "in 60 seconds") site:tiktok.com" -> "soccer" */
-function cleanCorrection(text: string): string | null {
-  const t = text.replace(/^\s*(Showing results for|Did you mean:?)\s*/i, "").replace(/\([^)]*\)/g, " ").replace(/\bsite:\S+/g, " ").replace(/\s+/g, " ").trim();
-  return t.length >= 2 ? t : null;
-}
-
-function BoostRow({ label, children }: { label: string; children: React.ReactNode }) {
+export function BoostRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="boost-row">
       <span className="boost-label">{label}</span>
@@ -263,7 +234,7 @@ function BoostRow({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" className="chip" aria-pressed={on} onClick={onClick}>
       {children}

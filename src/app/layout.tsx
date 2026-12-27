@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: "LearnSeek: search YouTube, TikTok and more for study videos", template: "%s · LearnSeek" },
   applicationName: "LearnSeek",
   description:
-    "Search YouTube, TikTok, Reddit, X and more at once for videos that explain exactly what you're learning. Filter by length, level, animation, and exam prep.",
+    "Search YouTube, TikTok, Reddit, X and more at once for videos that explain exactly what you're learning. Filter by site, level, animation, and exam prep.",
   openGraph: {
     title: "LearnSeek",
     description: "One search for educational videos across YouTube, TikTok, Reddit, X and more.",
@@ -50,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* Checks in so "active now" stays accurate; the numbers show on the Saved page. */}
             <VisitorCount show={false} />
             <Link href="/how-to-use">How to use</Link>
+            <Link href="/study">Study list</Link>
             <Link href="/suggest">Suggest</Link>
             <Link href="/saved">Saved</Link>
           </nav>

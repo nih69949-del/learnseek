@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SearchView from "@/components/SearchView";
-import GoogleSearchView from "@/components/GoogleSearchView";
-
-// Google's free search box is the main engine. The API-based search only runs if it isn't set up.
-const useGoogle = process.env.LEARNSEEK_ENGINE !== "api";
 
 export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
   const { q } = await searchParams;
@@ -15,7 +11,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/search">): 
 export default function SearchPage() {
   return (
     <Suspense fallback={null}>
-      {useGoogle ? <GoogleSearchView /> : <SearchView />}
+      <SearchView />
     </Suspense>
   );
 }

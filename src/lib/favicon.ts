@@ -8,6 +8,7 @@ const DOMAIN: Record<Platform, string> = {
   instagram: "instagram.com",
   vimeo: "vimeo.com",
   khan: "khanacademy.org",
+  ted: "ted.com",
   web: "",
 };
 

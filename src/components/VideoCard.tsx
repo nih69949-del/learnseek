@@ -1,17 +1,16 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import type { VideoResult } from "@/lib/types";
+import type { Style, VideoResult } from "@/lib/types";
 import { PLATFORM_LABEL, formatCount, formatDuration } from "@/lib/platforms";
 import { isSavedIn, rawSaved, subscribeLocal, toggleSaved } from "@/lib/local";
-import PlatformBadge, { PLATFORM_COLOR } from "./PlatformIcon";
+import PlatformBadge from "./PlatformIcon";
 
-const STYLE_LABEL: Record<VideoResult["style"], string | null> = {
+const STYLE_LABEL: Record<Style, string | null> = {
   animation: "Animated",
   whiteboard: "Whiteboard",
   lecture: "Lecture",
   demo: "Demo",
-  talking: "Talk-through",
   other: null,
 };
 
@@ -44,10 +43,10 @@ export function SaveButton({ video, query, label = false }: { video: VideoResult
   );
 }
 
-export default function VideoCard({ video, query, onPlay, sample, hideTags }: { video: VideoResult; query: string; onPlay: (v: VideoResult) => void; sample?: boolean; hideTags?: boolean }) {
+export default function VideoCard({ video, query, onPlay }: { video: VideoResult; query: string; onPlay: (v: VideoResult) => void }) {
   const duration = formatDuration(video.durationSec);
   const gem = video.subscribers != null && video.subscribers < HIDDEN_GEM_SUBS;
-  const style = STYLE_LABEL[video.style];
+  const style = video.style && STYLE_LABEL[video.style];
   const opensHere = Boolean(video.embedUrl);
   const [thumbFailed, setThumbFailed] = useState(false);
 
@@ -56,6 +55,8 @@ export default function VideoCard({ video, query, onPlay, sample, hideTags }: { 
     video.subscribers != null ? `${formatCount(video.subscribers)} subscribers` : null,
     video.views != null ? `${formatCount(video.views)} views` : null,
   ].filter(Boolean);
+
+  const tags = [video.level && cap(video.level), style, video.exam && "Exam prep"].filter(Boolean);
 
   return (
     <article className="card">
@@ -77,7 +78,7 @@ export default function VideoCard({ video, query, onPlay, sample, hideTags }: { 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={video.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThumbFailed(true)} />
         ) : (
-          <div className="thumb-placeholder" style={{ ["--tint" as string]: PLATFORM_COLOR[video.platform] }}>
+          <div className="thumb-placeholder">
             <span>{PLATFORM_LABEL[video.platform]}</span>
           </div>
         )}
@@ -94,7 +95,6 @@ export default function VideoCard({ video, query, onPlay, sample, hideTags }: { 
       <div className="card-body">
         <div className="card-top">
           <PlatformBadge platform={video.platform} />
-          {sample && <span className="tag tag-sample">Sample</span>}
           {gem && <span className="tag tag-gem" title="Under 100K subscribers">Hidden gem</span>}
           <SaveButton video={video} query={query} />
         </div>
@@ -114,12 +114,7 @@ export default function VideoCard({ video, query, onPlay, sample, hideTags }: { 
           </a>
         </h3>
         {meta.length > 0 && <p className="card-meta">{meta.join(" · ")}</p>}
-        {video.why && <p className="card-why">{video.why}</p>}
-        {!hideTags && <div className="card-tags">
-          <span className={`tag tag-level-${video.level}`}>{cap(video.level)}</span>
-          {style && <span className="tag">{style}</span>}
-          {video.examFocused && <span className="tag tag-exam">Exam prep</span>}
-        </div>}
+        {tags.length > 0 && <p className="card-meta">{tags.join(" · ")}</p>}
       </div>
     </article>
   );

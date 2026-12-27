@@ -5,7 +5,7 @@ const BASE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.
 export default function robots(): MetadataRoute.Robots {
   return {
     // Search result pages and the API aren't useful in Google, so only the main pages are listed.
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/search", "/saved"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/search", "/saved", "/list"] },
     sitemap: `${BASE}/sitemap.xml`,
   };
 }

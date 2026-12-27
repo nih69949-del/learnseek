@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const ID_KEY = "learnseek:visitor";
-const PING_MS = 30_000;
+const PING_MS = 50_000;
 
 type Counts = { total: number; active: number };
 
@@ -36,6 +36,7 @@ export default function VisitorCount({ show = true, checkIn = true }: { show?: b
     const check = () => {
       // Only a tab someone is looking at checks in; background tabs just stay quiet.
       const active = id && document.visibilityState === "visible";
+      if (!active && !show) return; // nothing to report and nothing to draw
       const req = active
         ? fetch("/api/visitors", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })
         : fetch("/api/visitors");
@@ -63,7 +64,7 @@ export default function VisitorCount({ show = true, checkIn = true }: { show?: b
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [checkIn]);
+  }, [checkIn, show]);
 
   if (!show || !counts) return null;
   const totalLabel = `${counts.total.toLocaleString()} ${counts.total === 1 ? "person has" : "people have"} used LearnSeek`;

@@ -8,6 +8,7 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
   instagram: "Instagram",
   vimeo: "Vimeo",
   khan: "Khan Academy",
+  ted: "TED",
   web: "Web",
 };
 
@@ -19,15 +20,21 @@ function hostOf(url: string): string {
   }
 }
 
+/** True for the site itself or its subdomains, but not lookalikes such as "eviltiktok.com". */
+function isSite(host: string, site: string): boolean {
+  return host === site || host.endsWith(`.${site}`);
+}
+
 export function detectPlatform(url: string): Platform {
   const h = hostOf(url);
-  if (h === "youtube.com" || h === "youtu.be" || h.endsWith(".youtube.com")) return "youtube";
-  if (h.endsWith("tiktok.com")) return "tiktok";
-  if (h.endsWith("reddit.com") || h === "redd.it") return "reddit";
-  if (h === "x.com" || h === "twitter.com") return "x";
-  if (h.endsWith("instagram.com")) return "instagram";
-  if (h.endsWith("vimeo.com")) return "vimeo";
-  if (h.endsWith("khanacademy.org")) return "khan";
+  if (isSite(h, "youtube.com") || h === "youtu.be") return "youtube";
+  if (isSite(h, "tiktok.com")) return "tiktok";
+  if (isSite(h, "reddit.com") || h === "redd.it") return "reddit";
+  if (isSite(h, "x.com") || isSite(h, "twitter.com")) return "x";
+  if (isSite(h, "instagram.com")) return "instagram";
+  if (isSite(h, "vimeo.com")) return "vimeo";
+  if (isSite(h, "khanacademy.org")) return "khan";
+  if (isSite(h, "ted.com")) return "ted";
   return "web";
 }
 
@@ -36,7 +43,7 @@ export function youtubeId(url: string): string | null {
     const u = new URL(url);
     const h = u.hostname.replace(/^www\.|^m\./, "");
     if (h === "youtu.be") return clean(u.pathname.slice(1));
-    if (h.endsWith("youtube.com")) {
+    if (isSite(h, "youtube.com")) {
       if (u.pathname === "/watch") return clean(u.searchParams.get("v"));
       const m = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?#]+)/);
       if (m) return clean(m[1]);
@@ -49,16 +56,19 @@ export function youtubeId(url: string): string | null {
 }
 
 export function tiktokId(url: string): string | null {
+  if (detectPlatform(url) !== "tiktok") return null;
   const m = url.match(/tiktok\.com\/@[^/]+\/video\/(\d{8,25})/);
   return m ? m[1] : null;
 }
 
 function vimeoId(url: string): string | null {
+  if (detectPlatform(url) !== "vimeo") return null;
   const m = url.match(/vimeo\.com\/(?:video\/)?(\d{5,12})(?:$|[/?#])/);
   return m ? m[1] : null;
 }
 
 function instagramId(url: string): string | null {
+  if (detectPlatform(url) !== "instagram") return null;
   const m = url.match(/instagram\.com\/(?:reel|p)\/([A-Za-z0-9_-]{5,20})/);
   return m ? m[1] : null;
 }
@@ -84,27 +94,10 @@ export function canonicalKey(url: string): string {
   if (tt) return `tt:${tt}`;
   try {
     const u = new URL(url);
-    return `${hostOf(url)}${u.pathname.replace(/\/$/, "")}`.toLowerCase();
+    return `${hostOf(url)}${u.pathname.replace(/\/$/, "")}`;
   } catch {
     return url;
   }
-}
-
-/** "1:02:03" or "10:32" -> seconds */
-export function parseClock(text: string | null | undefined): number | null {
-  if (!text) return null;
-  const parts = text.trim().split(":").map(Number);
-  if (parts.length < 2 || parts.length > 3 || parts.some((n) => !Number.isFinite(n))) return null;
-  return parts.reduce((acc, n) => acc * 60 + n, 0);
-}
-
-/** YouTube's "PT1H2M3S" -> seconds */
-export function parseIsoDuration(text: string | null | undefined): number | null {
-  if (!text) return null;
-  const m = text.match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-  if (!m) return null;
-  const [, d, h, min, s] = m.map((x) => (x ? Number(x) : 0));
-  return d * 86400 + h * 3600 + min * 60 + s;
 }
 
 export function formatDuration(sec: number | null): string | null {

@@ -60,7 +60,7 @@ export function clearRecent() {
   write(RECENT, []);
 }
 
-export type SavedVideo = Pick<VideoResult, "id" | "url" | "title" | "platform" | "creator" | "thumbnail" | "durationSec" | "embedUrl" | "why"> & {
+export type SavedVideo = Pick<VideoResult, "id" | "url" | "title" | "platform" | "creator" | "thumbnail" | "durationSec" | "embedUrl"> & {
   savedAt: string;
   query: string;
 };
@@ -80,13 +80,30 @@ export function toggleSaved(v: VideoResult, query: string) {
   } else {
     const item: SavedVideo = {
       id: v.id, url: v.url, title: v.title, platform: v.platform, creator: v.creator,
-      thumbnail: v.thumbnail, durationSec: v.durationSec, embedUrl: v.embedUrl, why: v.why,
+      thumbnail: v.thumbnail, durationSec: v.durationSec, embedUrl: v.embedUrl,
       savedAt: new Date().toISOString(), query,
     };
     write(SAVED, [item, ...list].slice(0, 200));
   }
 }
 
-export function removeSaved(id: string) {
-  write(SAVED, read<SavedVideo[]>(SAVED, []).filter((s) => s.id !== id));
+/** Adds a whole shared list at once, skipping ones already saved. */
+export function saveAll(videos: VideoResult[], query: string) {
+  const have = new Set(read<SavedVideo[]>(SAVED, []).map((s) => s.id));
+  for (const v of [...videos].reverse()) if (!have.has(v.id)) toggleSaved(v, query);
 }
+
+// ---------- Study list ----------
+const STUDY = "learnseek:study";
+export type StudyTopic = { text: string; done: boolean };
+export function rawStudy(): string {
+  try {
+    return localStorage.getItem(STUDY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+export function setStudy(topics: StudyTopic[]) {
+  write(STUDY, topics);
+}
+
