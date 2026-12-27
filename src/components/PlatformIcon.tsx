@@ -1,5 +1,6 @@
 import type { Platform } from "@/lib/types";
 import { PLATFORM_LABEL } from "@/lib/platforms";
+import { faviconFor } from "@/lib/favicon";
 
 // Simple neutral marks (not the companies' logos): a colored dot and the name.
 export const PLATFORM_COLOR: Record<Platform, string> = {
@@ -16,7 +17,10 @@ export const PLATFORM_COLOR: Record<Platform, string> = {
 export default function PlatformBadge({ platform }: { platform: Platform }) {
   return (
     <span className="platform-badge">
-      <span className="platform-dot" style={{ background: PLATFORM_COLOR[platform] }} aria-hidden="true" />
+      {faviconFor(platform) && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ls-favicon" src={faviconFor(platform)!} alt="" width={16} height={16} referrerPolicy="no-referrer" />
+      )}
       {PLATFORM_LABEL[platform]}
     </span>
   );

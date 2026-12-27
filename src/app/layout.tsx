@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import ThemeToggle from "@/components/ThemeToggle";
+import VisitorCount from "@/components/VisitorCount";
+
+// Runs before the page draws so dark mode never flashes white.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("learnseek:theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -19,19 +24,29 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1117" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <header className="topnav">
-          <Link href="/" className="brand" aria-label="LearnSeek home">
-            <Logo />
-            <span>LearnSeek</span>
-          </Link>
+          <div className="topnav-left">
+            <Link href="/" className="brand" aria-label="LearnSeek home">
+              <Logo />
+              <span>LearnSeek</span>
+            </Link>
+            <ThemeToggle />
+          </div>
           <nav>
+            <VisitorCount />
             <Link href="/saved">Saved</Link>
           </nav>
         </header>

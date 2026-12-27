@@ -7,6 +7,7 @@ import type { VideoResult } from "@/lib/types";
 import { detectPlatform, embedUrlFor, PLATFORM_LABEL, canonicalKey } from "@/lib/platforms";
 import { addRecent, isSavedIn, rawSaved, toggleSaved } from "@/lib/local";
 import { normalizeQuery } from "@/lib/query";
+import { faviconFor } from "@/lib/favicon";
 import {
   boostCount, buildQuery, LENGTH_OPTIONS, LEVEL_OPTIONS, NO_BOOSTS, STYLE_OPTIONS, WHERE_OPTIONS,
   type Boosts,
@@ -122,7 +123,19 @@ export default function GoogleSearchView() {
       bar.className = "ls-actions";
       const badge = document.createElement("span");
       badge.className = `ls-badge ls-${platform}`;
-      badge.textContent = PLATFORM_LABEL[platform];
+      const icon = faviconFor(platform, url);
+      if (icon) {
+        const img = document.createElement("img");
+        img.src = icon;
+        img.alt = "";
+        img.width = 16;
+        img.height = 16;
+        img.className = "ls-favicon";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => img.remove(), { once: true });
+        badge.append(img);
+      }
+      badge.append(document.createTextNode(PLATFORM_LABEL[platform]));
       bar.append(badge);
 
       if (video.embedUrl) {
