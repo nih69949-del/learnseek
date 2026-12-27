@@ -2,7 +2,7 @@
 // Plain rules that run in the browser, so notes never leave the device.
 
 export const MAX_TOPICS = 30;
-const ADMIN = /\b(homework|hw|due|quiz(zes)?|office hours?|grading|grade[sd]?|attendance|late work|syllabus|textbook|email|phone|materials?|supplies|objectives?|page|pp?\.|no class|holiday|name|date|period|teacher|professor|test on|study guide|review sheet)\b/i;
+export const ADMIN = /\b(homework|hw|due|quiz(zes)?|office hours?|grading|grade[sd]?|attendance|late work|syllabus|textbook|email|phone|materials?|supplies|objectives?|page|pp?\.|no class|holiday|name|date|period|teacher|professor|test on|study guide|review sheet)\b/i;
 const MONTH = /^(mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{0,2}(st|nd|rd|th)?\s*[:,-]?\s*/i;
 
 export function extractTopics(notes: string): string[] {

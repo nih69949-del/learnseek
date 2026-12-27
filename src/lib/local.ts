@@ -1,5 +1,6 @@
 "use client";
 
+import type { Guide } from "./guide";
 import type { VideoResult } from "./types";
 
 // Everything personal stays in this browser: recent searches and saved videos.
@@ -107,3 +108,20 @@ export function setStudy(topics: StudyTopic[]) {
   write(STUDY, topics);
 }
 
+// ---------- Study guides ----------
+const GUIDES = "learnseek:guides";
+const MAX_GUIDES = 30;
+export function rawGuides(): string {
+  try {
+    return localStorage.getItem(GUIDES) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+export function saveGuide(g: Guide) {
+  const next = { ...g, updated: new Date().toISOString() };
+  write(GUIDES, [next, ...read<Guide[]>(GUIDES, []).filter((x) => x.id !== g.id)].slice(0, MAX_GUIDES));
+}
+export function removeGuide(id: string) {
+  write(GUIDES, read<Guide[]>(GUIDES, []).filter((x) => x.id !== id));
+}

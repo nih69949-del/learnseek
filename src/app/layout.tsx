@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* Checks in so "active now" stays accurate; the numbers show on the Saved page. */}
             <VisitorCount show={false} />
             <Link href="/how-to-use">How to use</Link>
-            <Link href="/study">Study list</Link>
+            <Link href="/study">Study</Link>
             <Link href="/suggest">Suggest</Link>
             <Link href="/saved">Saved</Link>
           </nav>

@@ -27,7 +27,11 @@ const STEPS = [
   },
   {
     title: "Turn your notes into a list",
-    body: "Open Study list at the top and paste your notes or study guide. LearnSeek pulls out the topics so you can find a video for each one and check them off.",
+    body: "Open Study at the top and paste your notes or study guide. LearnSeek pulls out the topics so you can find a video for each one and check them off.",
+  },
+  {
+    title: "Make a study guide",
+    body: "In Study, pick Study guide and paste your notes. You get key terms, main points, practice questions and flashcards. Change anything you want, then print it.",
   },
 ];
 

@@ -22,10 +22,10 @@ export default function PrivacyPage() {
       </p>
       <p>Our host, Vercel, keeps standard server logs (such as IP addresses) for a short time for security.</p>
 
-      <h2>Saved videos, recent searches and study lists</h2>
+      <h2>Saved videos, recent searches and study tools</h2>
       <p>
         These are stored only in your browser on this device. Clear them anytime from the Saved page or the Recent list,
-        or by clearing your browser’s site data. Notes you paste into Study list never leave your device; only a topic you
+        or by clearing your browser’s site data. Notes and study guides you make in Study never leave your device; only a topic you
         search for does.
       </p>
       <p>
