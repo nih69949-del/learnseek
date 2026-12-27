@@ -20,7 +20,7 @@ export default function SavedList() {
     return (
       <div className="empty">
         <p>Nothing saved yet.</p>
-        <p className="muted">Tap the bookmark on any video to keep it here.</p>
+        <p className="muted">Click Save on any video to keep it here.</p>
         <Link href="/" className="btn-ghost">Find videos</Link>
       </div>
     );
