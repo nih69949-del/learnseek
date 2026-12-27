@@ -25,12 +25,12 @@ function isRobot() {
   return navigator.webdriver || /bot|crawl|spider|preview|headless|lighthouse|vercel|slurp|facebookexternalhit|embedly/i.test(navigator.userAgent);
 }
 
-export default function VisitorCount() {
+export default function VisitorCount({ show = true, checkIn = true }: { show?: boolean; checkIn?: boolean }) {
   const [counts, setCounts] = useState<Counts | null>(null);
 
   useEffect(() => {
     const robot = isRobot();
-    const id = robot ? null : visitorId();
+    const id = robot || !checkIn ? null : visitorId();
     let timer: ReturnType<typeof setInterval> | undefined;
 
     const check = () => {
@@ -63,9 +63,9 @@ export default function VisitorCount() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [checkIn]);
 
-  if (!counts) return null;
+  if (!show || !counts) return null;
   const totalLabel = `${counts.total.toLocaleString()} ${counts.total === 1 ? "person has" : "people have"} used LearnSeek`;
   const activeLabel = `${counts.active.toLocaleString()} on LearnSeek right now`;
   return (

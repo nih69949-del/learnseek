@@ -196,6 +196,8 @@ legend { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 
 
 /* ---------- Saved & text pages ---------- */
 .saved-page h1, .prose h1 { font-size: 24px; margin: 16px 0 4px; }
+.saved-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.saved-head h1 { margin: 0; }
 .saved-group h2 { font-size: 16px; margin: 28px 0 12px; }
 .prose { max-width: 680px; }
 .prose h2 { font-size: 17px; margin: 24px 0 6px; }
