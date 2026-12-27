@@ -47,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <nav>
             <VisitorCount />
+            <Link href="/how-to-use">How to use</Link>
             <Link href="/saved">Saved</Link>
           </nav>
         </header>
