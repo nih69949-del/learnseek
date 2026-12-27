@@ -6,6 +6,27 @@ const SUPABASE_KEY = process.env.LEARNSEEK_SUPABASE_KEY || "sb_publishable_nu9Ap
 const KINDS = new Set(["idea", "problem", "other"]);
 const recent = new Map<string, number>();
 
+// Emails the site owner through a private Zapier web address, kept in Vercel's
+// settings (LEARNSEEK_SUGGEST_WEBHOOK), never in this public code. The suggestion is
+// already saved, so a failed email never fails the visitor's request.
+async function notifyOwner(text: string, kind: string, contact: string) {
+  const url = process.env.LEARNSEEK_SUGGEST_WEBHOOK;
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind,
+        text,
+        contact,
+        sentAt: new Date().toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }),
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch {}
+}
+
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { text?: string; kind?: string; contact?: string; website?: string };
   // Hidden field that people never see; bots fill it in.
@@ -32,6 +53,7 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok || (await res.json()) !== true) throw new Error("not saved");
+    await notifyOwner(text, KINDS.has(body.kind ?? "") ? body.kind! : "idea", (body.contact ?? "").trim().slice(0, 120));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Couldn't send that right now. Try again in a moment." }, { status: 502 });
