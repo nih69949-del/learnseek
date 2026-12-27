@@ -13,7 +13,8 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "LearnSeek: find the video that makes it click", template: "%s · LearnSeek" },
+  title: { default: "LearnSeek: search YouTube, TikTok and more for study videos", template: "%s · LearnSeek" },
+  applicationName: "LearnSeek",
   description:
     "Search YouTube, TikTok, Reddit, X and more at once for videos that explain exactly what you're learning. Filter by length, level, animation, and exam prep.",
   openGraph: {
