@@ -28,6 +28,13 @@ export default function PrivacyPage() {
         or by clearing your browser’s site data.
       </p>
 
+      <h2>Suggestions and visitor counts</h2>
+      <p>
+        If you send a suggestion, we save what you wrote and the email or username you chose to add, if any, so we can
+        read it and reply. To count visitors, your browser keeps a random ID that isn’t linked to your name; we store
+        only that ID and when it was last seen.
+      </p>
+
       <h2>Videos from other sites</h2>
       <p>
         When you play a video here, it comes from that site’s own player (such as YouTube’s privacy-enhanced mode or

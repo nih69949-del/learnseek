@@ -48,12 +48,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav>
             <VisitorCount />
             <Link href="/how-to-use">How to use</Link>
+            <Link href="/suggest">Suggest</Link>
             <Link href="/saved">Saved</Link>
           </nav>
         </header>
         <main>{children}</main>
         <footer className="site-footer">
           <span>© 2026 LearnSeek</span>
+          <Link href="/suggest">Suggest a feature</Link>
           <Link href="/privacy">Privacy</Link>
         </footer>
       </body>

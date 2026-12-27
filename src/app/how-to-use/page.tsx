@@ -62,6 +62,9 @@ export default function HowToUsePage() {
       <p className="guide-try">
         <Link href={searchHref("photosynthesis")} className="btn-primary">Try a search</Link>
       </p>
+      <p className="muted">
+        Something missing or confusing? <Link href="/suggest">Send a suggestion</Link>.
+      </p>
     </article>
   );
 }
