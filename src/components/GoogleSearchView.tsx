@@ -46,6 +46,8 @@ export default function GoogleSearchView() {
   // Already loaded if the visitor came here from another search.
   const [ready, setReady] = useState(() => typeof window !== "undefined" && Boolean(cse()));
   const [playing, setPlaying] = useState<VideoResult | null>(null);
+  // Google's "Showing results for…" line includes our hidden filter words, so we hide it and show the fixed words only.
+  const [corrected, setCorrected] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   // Each visit to the page gets its own results area name, since Google can't redraw into a removed one.
   const [gname] = useState(() => `learnseek${++mounts}`);
@@ -59,6 +61,9 @@ export default function GoogleSearchView() {
     const root = resultsRef.current;
     if (!root) return;
     const saved = rawSaved();
+    const spell = root.querySelector<HTMLElement>(".gs-spelling a, .gs-spelling");
+    const fixed = spell ? cleanCorrection(spell.textContent ?? "") : null;
+    setCorrected(fixed && fixed.toLowerCase() !== queryRef.current.toLowerCase() ? fixed : null);
     root.querySelectorAll<HTMLElement>(".gsc-webResult.gsc-result").forEach((result) => {
       if (result.dataset.ls) return;
       const link = result.querySelector<HTMLAnchorElement>("a.gs-title[href]");
@@ -80,6 +85,38 @@ export default function GoogleSearchView() {
         embedUrl: embedUrlFor(url), subscribers: null, relevance: 100, level: "intermediate",
         style: "other", examFocused: false, why: null,
       };
+
+      // Big thumbnail on top: add a placeholder when Google has none, and play in the page when we can.
+      let thumbBox = result.querySelector<HTMLElement>(".gsc-table-cell-thumbnail .gs-image-box");
+      if (!thumbBox) {
+        const ph = document.createElement("div");
+        ph.className = "ls-thumb-ph";
+        ph.textContent = PLATFORM_LABEL[platform];
+        result.querySelector(".gs-webResult")?.prepend(ph);
+        thumbBox = ph;
+      }
+      const thumbImg = thumbBox.querySelector("img");
+      if (thumbImg) {
+        const swap = () => {
+          thumbBox!.replaceChildren(Object.assign(document.createElement("span"), { textContent: PLATFORM_LABEL[platform] }));
+          thumbBox!.classList.add("ls-thumb-ph");
+          if (video.embedUrl) thumbBox!.append(Object.assign(document.createElement("span"), { className: "ls-play-icon" }));
+        };
+        if (thumbImg.complete && thumbImg.naturalWidth === 0) swap();
+        else thumbImg.addEventListener("error", swap, { once: true });
+      }
+      if (video.embedUrl) {
+        const icon = document.createElement("span");
+        icon.className = "ls-play-icon";
+        icon.setAttribute("aria-hidden", "true");
+        thumbBox.append(icon);
+        thumbBox.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setPlaying(video);
+        }, true);
+        thumbBox.style.cursor = "pointer";
+      }
 
       const bar = document.createElement("div");
       bar.className = "ls-actions";
@@ -185,11 +222,23 @@ export default function GoogleSearchView() {
         <p className="notice notice-info">The search engine ID isn’t set yet, so results can’t load.</p>
       )}
 
+      {corrected && q.length >= 2 && (
+        <p className="ls-spelling">
+          Showing results for <strong>{corrected}</strong>
+        </p>
+      )}
+
       <div id="ls-results" ref={resultsRef} className="google-results" />
 
       {playing && <Player video={playing} query={q} onClose={() => setPlaying(null)} />}
     </div>
   );
+}
+
+/** "soccer (shorts OR "in 60 seconds") site:tiktok.com" -> "soccer" */
+function cleanCorrection(text: string): string | null {
+  const t = text.replace(/^\s*(Showing results for|Did you mean:?)\s*/i, "").replace(/\([^)]*\)/g, " ").replace(/\bsite:\S+/g, " ").replace(/\s+/g, " ").trim();
+  return t.length >= 2 ? t : null;
 }
 
 function BoostRow({ label, children }: { label: string; children: React.ReactNode }) {
