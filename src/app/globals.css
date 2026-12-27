@@ -188,7 +188,7 @@ legend { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 
 .ls-spelling { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
 .ls-spelling strong { color: var(--text); }
 
-.google-results .gsc-results { width: 100% !important; padding: 0 !important; }
+.google-results .gsc-wrapper, .google-results .gsc-resultsbox-visible, .google-results .gsc-resultsRoot, .google-results .gsc-results { width: 100% !important; max-width: none !important; padding: 0 !important; }
 .google-results .gsc-expansionArea { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 28px 20px; }
 .google-results .gsc-expansionArea > :not(.gsc-webResult) { grid-column: 1 / -1; }
 .google-results .gsc-adBlock, .google-results .gsc-adBlockVertical { margin-bottom: 16px; }
