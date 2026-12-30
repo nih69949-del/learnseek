@@ -211,7 +211,7 @@ insert into public.learnseek_channels (handle, expect, style, level) values
   ('YaleCourses','yale','lecture','advanced'), ('patrickjmt','patrick','whiteboard','intermediate'),
   ('ProfessorLeonard','leonard','lecture','intermediate'), ('blackpenredpen','blackpen','whiteboard','advanced'),
   ('eddiewoo','eddie woo','whiteboard','intermediate'), ('NancyPi','nancypi','whiteboard','beginner'),
-  ('DrTrefor','trefor','lecture','advanced'), ('MathAntics','math antics','animation','beginner'),
+  ('DrTrefor','trefor','lecture','advanced'), ('MathAntics','mathantics','animation','beginner'),
   ('statquest','statquest','animation','intermediate'), ('Mathologer','mathologer','animation','advanced'),
   ('freecodecamp','freecodecamp','lecture','beginner'), ('programmingwithmosh','mosh','lecture','beginner'),
   ('coreyms','corey','lecture','intermediate'), ('Fireship','fireship','animation','intermediate'),

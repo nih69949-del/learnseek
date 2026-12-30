@@ -66,7 +66,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .visitor-stat svg { width: 16px; height: 16px; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1a7f37; box-shadow: 0 0 0 3px rgba(26, 127, 55, 0.18); }
 [data-theme="dark"] .live-dot { background: #3fb950; box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.2); }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 17px; }
+.brand { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 700; font-size: 26px; letter-spacing: -0.03em; }
 .brand:hover { text-decoration: none; }
 .topnav nav a { color: var(--text); font-size: 14px; padding: 6px 10px; border-radius: 6px; }
 .topnav nav a:hover { background: var(--bg-subtle); text-decoration: none; }
@@ -436,6 +436,7 @@ body:has(.fyp) main { min-height: 0; max-width: none; padding: 0; display: flex;
 @media (max-width: 520px) {
   main { padding: 0 16px 40px; }
   .topnav { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+  .brand { font-size: 25px; }
   .topnav nav { gap: 0; }
   .topnav nav a { padding: 6px 7px; }
   .visitors { gap: 10px; padding: 6px 4px; }
