@@ -125,3 +125,49 @@ export function saveGuide(g: Guide) {
 export function removeGuide(id: string) {
   write(GUIDES, read<Guide[]>(GUIDES, []).filter((x) => x.id !== id));
 }
+
+// ---------- For You page ----------
+const FEED = "learnseek:feed";
+export type FeedPrefs = {
+  asked: boolean;
+  subjects: string[];
+  subjectScore: Record<string, number>;
+  creatorScore: Record<string, number>;
+  seen: string[]; // newest last
+};
+const NO_PREFS: FeedPrefs = { asked: false, subjects: [], subjectScore: {}, creatorScore: {}, seen: [] };
+export function rawFeed(): string {
+  try {
+    return localStorage.getItem(FEED) ?? "";
+  } catch {
+    return "";
+  }
+}
+export function feedPrefs(): FeedPrefs {
+  return { ...NO_PREFS, ...read<Partial<FeedPrefs>>(FEED, {}) };
+}
+export function setFeedSubjects(subjects: string[]) {
+  write(FEED, { ...feedPrefs(), asked: true, subjects });
+}
+export function markSeen(id: string) {
+  const p = feedPrefs();
+  write(FEED, { ...p, seen: [...p.seen.filter((x) => x !== id), id].slice(-400) });
+}
+/** Moves a subject and channel up or down, within limits so one video never takes over. */
+export function nudgeFeed(subject: string | null, creator: string, by: number) {
+  const p = feedPrefs();
+  const clamp = (n: number) => Math.max(-6, Math.min(6, Math.round(n * 10) / 10));
+  if (subject) p.subjectScore[subject] = clamp((p.subjectScore[subject] ?? 0) + by);
+  p.creatorScore[creator] = clamp((p.creatorScore[creator] ?? 0) + by);
+  write(FEED, p);
+}
+export function resetFeed() {
+  write(FEED, NO_PREFS);
+}
+/** Recent searches, open study topics and saved searches: what this person is learning right now. */
+export function feedHints(): { text: string; from: "search" | "study" | "save" }[] {
+  const study = read<StudyTopic[]>(STUDY, []).filter((t) => !t.done).slice(0, 10).map((t) => ({ text: t.text, from: "study" as const }));
+  const recent = read<string[]>(RECENT, []).map((text) => ({ text, from: "search" as const }));
+  const saved = [...new Set(read<SavedVideo[]>(SAVED, []).map((v) => v.query).filter(Boolean))].slice(0, 6).map((text) => ({ text, from: "save" as const }));
+  return [...recent, ...study, ...saved];
+}

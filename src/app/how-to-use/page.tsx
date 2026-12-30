@@ -26,6 +26,10 @@ const STEPS = [
     body: "Click Save on any video. Find them later under Saved at the top. They stay on your device. Click Share to send a group of them to a friend as a link.",
   },
   {
+    title: "Scroll your For you page",
+    body: "Open For you at the top, pick your subjects and scroll. It learns from what you search, save and watch. Tap Not for me to see less of something.",
+  },
+  {
     title: "Turn your notes into a list",
     body: "Open Study at the top and paste your notes or study guide. LearnSeek pulls out the topics so you can find a video for each one and check them off.",
   },

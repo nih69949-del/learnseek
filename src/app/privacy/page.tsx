@@ -29,6 +29,11 @@ export default function PrivacyPage() {
         search for does.
       </p>
       <p>
+        Your For you page works the same way. Your subjects and what you’ve watched are kept in this browser, and the picks are
+        made there. If you’ve searched before, a few of those topics may be sent to LearnSeek to look up matching lessons; we don’t keep them.
+        Videos on that page start playing by themselves without sound. To clear it, tap Change subjects, then Reset my feed.
+      </p>
+      <p>
         When you share saved videos, the list is written into the link itself, so we don’t store it. Anyone with the link
         can see that list.
       </p>
