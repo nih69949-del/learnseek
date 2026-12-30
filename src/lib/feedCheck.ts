@@ -13,7 +13,7 @@ async function check(v: FeedVideo): Promise<FeedVideo | null> {
     if (!d.title || !d.author_name) return v;
     const real = words(`${d.title} ${d.author_name}`);
     if (![...words(v.title)].some((w) => real.has(w))) return drop(v, `is "${d.title}" by ${d.author_name}`);
-    return { ...v, title: d.title.slice(0, 160), creator: d.author_name.slice(0, 80) };
+    return { ...v, title: d.title.replace(/^DON.T SUBSCRIBE\s*\|\s*/i, "").slice(0, 160), creator: d.author_name.slice(0, 80) };
   } catch {
     return v;
   }

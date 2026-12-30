@@ -18,7 +18,6 @@ eJ9Zjc-jdys|Cellular Respiration|Amoeba Sisters
 zH7AvcvQ_pQ|Protein Synthesis: Before the Bell Biology|Amoeba Sisters
 mSMjwxNK2EU|Transcription and Translation|Amoeba Sisters|s
 8IlzKri08kk|Introduction to Cells|Amoeba Sisters
-5qSrmeiWsuc|DNA Replication|Amoeba Sisters
 qgVFkRn8f10|Enzymes|Amoeba Sisters
 oefAI2x2CQM|Protein Synthesis|Amoeba Sisters
 i-0rSv6oxSY|Punnett Squares Monohybrid|Amoeba Sisters
@@ -28,7 +27,6 @@ sQK3Yr4Sc_k|Photosynthesis|CrashCourse
 8kK2zwjRV0M|DNA Structure and Replication|CrashCourse
 jAhjPd4uNFY|Genetic Engineering CRISPR|Kurzgesagt
 MUWUHf-rzks|Size of Life|Kurzgesagt
-qWdq17Uhlxg|Photosynthesis vs Cellular Respiration|Biology|s
 RUXclk0NyDc|Do Plants Breathe Photosynthesis Respiration|Biology|s`,
   Chemistry: `
 Fb99e-6lNo0|Introduction to Chemical Bonds|Chemistry
@@ -40,10 +38,7 @@ FSyAehMdpyI|The Nucleus|CrashCourse
 UL1jmJaUkaQ|Stoichiometry|CrashCourse
 QiiyvzZBKT8|The Creation of Chemistry|CrashCourse
 nuW_VbKdvMI|All about Bromine|NileRed
-4rYX4ROqRlg|chemical reaction|NileRed|s
-wyTQiKU4d1k|chemical|NileRed|s
-fPnwBITSmgU|Atom|TED-Ed
-ANi709MYnWg|Orbitals|CrashCourse`,
+wyTQiKU4d1k|chemical|NileRed|s`,
   Physics: `
 p_o4aY7xkXg|What is Gravity|minutephysics
 hW7DW9NIO9M|Proof E=mc|minutephysics
@@ -67,7 +62,6 @@ YG15m2VwSjA|Visualizing the chain rule and product rule|3Blue1Brown
 rfG8ce4nNh0|Integration and the fundamental theorem of calculus|3Blue1Brown
 fNk_zzaMoSs|Vectors|3Blue1Brown
 PFDu9oVAE-g|Eigenvectors and eigenvalues|3Blue1Brown
-HEfHFsfGXjs|colliding blocks compute pi|3Blue1Brown
 HZGCoVF3YvM|Bayes theorem|3Blue1Brown
 NybHckSEQBI|What Is Algebra|Math Antics
 l3XzepN03KQ|Solving Basic Equations Part 1|Math Antics
@@ -87,9 +81,7 @@ e-P5IFTqB98|Black Holes Explained|Kurzgesagt
 udFxKZRyQt4|Neutron Stars|Kurzgesagt
 sNhhvQGsMEc|The Fermi Paradox|Kurzgesagt
 libKVRa01L8|Solar System|National Geographic
-0rHUDWjR5gg|Introduction to Astronomy|CrashCourse
-qAqpG2jnyig|The Sun|CrashCourse
-Nxxb7bxLXiA|telescope|Space`,
+0rHUDWjR5gg|Introduction to Astronomy|CrashCourse`,
   "Human body": `
 lXfEK8G8CUI|The Immune System Explained|Kurzgesagt
 PSRJfaAYkW4|How does your immune system work|TED-Ed
@@ -98,7 +90,6 @@ uBGl2BujkPQ|Introduction to Anatomy|CrashCourse
 qPix_X-9t7E|The Nervous System|CrashCourse
 X9ZZ6tcxArI|The Heart|CrashCourse
 foLf5Bi9qXs|How does caffeine keep us awake|TED-Ed
-Og5xAdC8EUI|What happens every day when your body digests|TED-Ed
 eM2VWspRpfk|A walk through the stages of sleep|TED`,
   Psychology: `
 vo4pMVb0R6M|Intro to Psychology|CrashCourse
@@ -119,8 +110,7 @@ gzALIXcY4pg|The American Revolution|OverSimplified
 tsxmyL7TUJg|The American Civil War|OverSimplified
 Yocja_N5s1I|The Agricultural Revolution|CrashCourse
 sohXPx_XZ6Y|Mesopotamia|CrashCourse
-rNu8XDBSn10|United Kingdom Great Britain England|CGP Grey
-xuCn8ux2gbs|history of the entire world|bill wurtz`,
+rNu8XDBSn10|United Kingdom Great Britain England|CGP Grey`,
   Economics: `
 g9aDizJpd_s|Supply and Demand|CrashCourse
 3ez10ADR_gM|Intro to Economics|CrashCourse
@@ -140,7 +130,6 @@ zsjvFFKOm3c|SQL Explained in 100 Seconds|Fireship
 zQnBQ4tB3ZA|TypeScript in 100 Seconds|Fireship
 RvYYCGs45L4|JavaScript Promise in 100 Seconds|Fireship
 ok-plXXHlWw|HTML in 100 Seconds|Fireship
-OEV8gHsKqL4|CSS in 100 Seconds|Fireship
 Tn6-PIqc4UM|React in 100 Seconds|Fireship
 Gjnup-PuquQ|Docker in 100 Seconds|Fireship
 rrB13utjYV4|Linux in 100 Seconds|Fireship
@@ -165,7 +154,6 @@ Hhk4N9A0oCA|What makes a hero|TED-Ed
 MSYw502dJNY|How and Why We Read|CrashCourse`,
   "Study skills": `
 E7CwqNHn_Ns|Taking Notes|CrashCourse
-SZbdK5-xB4g|Memory|CrashCourse
 4N--zj3zhTs|How Sleep Unlocks the Power of the Brain|TED
 f2O6mQkFiiw|How to practice effectively|TED-Ed
 MMmOLN5zBLY|The benefits of a bilingual brain|TED-Ed
